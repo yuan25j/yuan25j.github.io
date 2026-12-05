@@ -26,7 +26,7 @@ function setupReveals() {
         revealObserver?.unobserve(entry.target);
       });
     },
-    { threshold: 0.14, rootMargin: "0px 0px -7% 0px" },
+    { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
   );
 
   elements.forEach((element) => revealObserver?.observe(element));
@@ -44,61 +44,21 @@ function setupPointerSurfaces(signal: AbortSignal) {
         const y = event.clientY - rect.top;
         surface.style.setProperty("--pointer-x", `${x}px`);
         surface.style.setProperty("--pointer-y", `${y}px`);
-
-        if (surface.hasAttribute("data-tilt")) {
-          const rotateY = ((x / rect.width) - 0.5) * 5;
-          const rotateX = (0.5 - y / rect.height) * 5;
-          surface.style.setProperty("--rotate-x", `${rotateX}deg`);
-          surface.style.setProperty("--rotate-y", `${rotateY}deg`);
-        }
-      },
-      { signal },
-    );
-
-    surface.addEventListener(
-      "pointerleave",
-      () => {
-        surface.style.setProperty("--rotate-x", "0deg");
-        surface.style.setProperty("--rotate-y", "0deg");
       },
       { signal },
     );
   });
 }
 
-function setupScrollEffects(signal: AbortSignal) {
-  const progress = document.querySelector<HTMLElement>("[data-scroll-progress]");
-  const timelines = document.querySelectorAll<HTMLElement>("[data-timeline]");
-  let scheduled = false;
-
-  const update = () => {
-    scheduled = false;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
-    progress?.style.setProperty("--scroll-progress", String(ratio));
-
-    timelines.forEach((timeline) => {
-      const rect = timeline.getBoundingClientRect();
-      const start = window.innerHeight * 0.65;
-      const timelineProgress = Math.max(0, Math.min((start - rect.top) / rect.height, 1));
-      timeline.style.setProperty("--timeline-progress", String(timelineProgress));
-
-      timeline.querySelectorAll<HTMLElement>(".timeline-item").forEach((item) => {
-        const itemRect = item.getBoundingClientRect();
-        item.classList.toggle("is-active", itemRect.top < start && itemRect.bottom > window.innerHeight * 0.2);
-      });
-    });
-  };
-
-  const requestUpdate = () => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(update);
-  };
-
-  window.addEventListener("scroll", requestUpdate, { passive: true, signal });
-  window.addEventListener("resize", requestUpdate, { passive: true, signal });
-  update();
+function setupCommandTriggers(signal: AbortSignal) {
+  document.querySelectorAll<HTMLElement>("[data-command-open]").forEach((trigger) => {
+    if (trigger.closest("[data-floating-dock]")) return;
+    trigger.addEventListener(
+      "click",
+      () => window.dispatchEvent(new CustomEvent("portfolio:open-command")),
+      { signal },
+    );
+  });
 }
 
 async function writeClipboard(text: string) {
@@ -129,12 +89,13 @@ async function copyEmail(trigger: HTMLElement) {
   status.textContent = "Copied";
   window.setTimeout(() => {
     status.textContent = idle;
-  }, 1400);
+  }, 1500);
   return true;
 }
 
 function setupEmailActions(signal: AbortSignal) {
   document.querySelectorAll<HTMLElement>("[data-copy-email]").forEach((trigger) => {
+    if (trigger.dataset.reactManaged === "true") return;
     trigger.addEventListener(
       "click",
       async (event) => {
@@ -154,6 +115,6 @@ export function initInteractions() {
   cleanup = new AbortController();
   setupReveals();
   setupPointerSurfaces(cleanup.signal);
-  setupScrollEffects(cleanup.signal);
+  setupCommandTriggers(cleanup.signal);
   setupEmailActions(cleanup.signal);
 }

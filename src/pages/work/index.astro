@@ -2,18 +2,25 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHero from "../../components/PageHero.astro";
-import Timeline from "../../components/Timeline.astro";
 import ContactBand from "../../components/ContactBand.astro";
+import BentoCard from "../../components/react/BentoCard";
+import StickyExperience from "../../components/react/StickyExperience";
+import { serializeWork } from "../../data/formatters";
 
-const work = (await getCollection("work"))
-  .sort((a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf());
+const work = (await getCollection("work")).sort(
+  (a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf(),
+);
 const current = work.find((entry) => entry.data.endDate === "Present");
 const companies = [...new Set(work.map((entry) => entry.data.company))];
 const started = work[work.length - 1];
 const startYear = started.data.startDate.getUTCFullYear();
+const serializedWork = serializeWork(work);
 ---
 
-<BaseLayout title="Work" description="John Yuan's software engineering experience across Wells Fargo, Truist, and UNC.">
+<BaseLayout
+  title="Work"
+  description="John Yuan's software engineering experience across Wells Fargo, Truist, and UNC."
+>
   <PageHero
     eyebrow={`Experience · ${startYear}—Present`}
     title="Professional experience."
@@ -21,21 +28,30 @@ const startYear = started.data.startDate.getUTCFullYear();
   />
 
   <section class="section shell">
-    <div class="snapshot-row">
-      <article data-reveal>
-        <span class="eyebrow">Current role</span>
-        <strong>{current ? `${current.data.title}, ${current.data.company}` : "Software Engineer"}</strong>
-      </article>
-      <article data-reveal style="--reveal-delay: 70ms">
-        <span class="eyebrow">Companies</span>
+    <div class="bento-grid snapshot-bento">
+      <BentoCard client:load className="bento-span-4 snapshot-tile" interactive={false}>
+        <span class="mono-meta">CURRENT ROLE</span>
+        <strong>
+          {current ? `${current.data.title}, ${current.data.company}` : "Software Engineer"}
+        </strong>
+      </BentoCard>
+      <BentoCard client:load className="bento-span-4 snapshot-tile" delay={0.06} interactive={false}>
+        <span class="mono-meta">ORGANIZATIONS</span>
         <strong>{companies.join(" · ")}</strong>
-      </article>
-      <article data-reveal style="--reveal-delay: 140ms">
-        <span class="eyebrow">Timeline</span>
+      </BentoCard>
+      <BentoCard client:load className="bento-span-4 snapshot-tile" delay={0.12} interactive={false}>
+        <span class="mono-meta">TIMELINE</span>
         <strong>{startYear} — Present</strong>
-      </article>
+      </BentoCard>
     </div>
-    <Timeline entries={work} />
+
+    <StickyExperience
+      client:load
+      entries={serializedWork}
+      eyebrow="Career Timeline"
+      heading="Roles & impact."
+      subheading="Detailed breakdown of engineering impact, architecture, and delivery across every role."
+    />
   </section>
 
   <ContactBand />

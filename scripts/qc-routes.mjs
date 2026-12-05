@@ -16,7 +16,16 @@ if (!executablePath) {
   process.exit(1);
 }
 
-const routes = ["/", "/about/", "/work/", "/projects/", "/resume/", "/work/wells-fargo-software-engineer/", "/projects/unc-course-scheduler/", "/missing-page/"];
+const routes = [
+  "/",
+  "/about/",
+  "/work/",
+  "/projects/",
+  "/resume/",
+  "/work/wells-fargo-software-engineer/",
+  "/projects/unc-course-scheduler/",
+  "/missing-page/",
+];
 const failures = [];
 
 const browser = await chromium.launch({ headless: true, executablePath });
@@ -40,11 +49,11 @@ for (const theme of ["dark", "light"]) {
   const start = await themeOf(page);
   if (start !== theme) failures.push(`home reload did not keep ${theme} (got ${start})`);
 
-  for (const name of ["About", "Work", "Projects", "Résumé"]) {
-    await page.getByRole("link", { name, exact: true }).first().click();
-    await page.waitForTimeout(400);
+  for (const name of ["Work", "Projects", "About", "Résumé", "Home"]) {
+    await page.locator("[data-floating-dock]").getByRole("link", { name, exact: true }).click();
+    await page.waitForTimeout(450);
     const current = await themeOf(page);
-    if (current !== theme) failures.push(`nav to ${name} dropped ${theme} (got ${current})`);
+    if (current !== theme) failures.push(`dock nav to ${name} dropped ${theme} (got ${current})`);
   }
 
   await page.goto(`${base}/projects/unc-course-scheduler/`, { waitUntil: "networkidle" });
@@ -66,29 +75,35 @@ for (const theme of ["dark", "light"]) {
 }
 
 const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-await desktop.goto(`${base}/about/`, { waitUntil: "networkidle" });
-if (await desktop.locator(".menu-toggle").isVisible()) failures.push("mobile menu toggle is visible at 1440px");
+await desktop.goto(`${base}/`, { waitUntil: "networkidle" });
+if ((await desktop.locator(".site-header").count()) > 0) {
+  failures.push("legacy static top .site-header is still rendered");
+}
+if (!(await desktop.locator("[data-floating-dock]").isVisible())) {
+  failures.push("floating dock is not visible on desktop");
+}
 await desktop.close();
 
 const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+for (const mobileRoute of ["/", "/work/", "/projects/", "/about/", "/resume/"]) {
+  await mobile.goto(`${base}${mobileRoute}`, { waitUntil: "networkidle" });
+  const overflow = await mobile.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  if (overflow.scrollWidth > overflow.clientWidth + 1) {
+    failures.push(`mobile ${mobileRoute} overflow ${overflow.scrollWidth} > ${overflow.clientWidth}`);
+  }
+}
+
 await mobile.goto(`${base}/about/`, { waitUntil: "networkidle" });
 await setTheme(mobile, "dark");
 await mobile.reload({ waitUntil: "networkidle" });
-const menu = mobile.locator(".menu-toggle");
-if (!(await menu.isVisible())) failures.push("mobile menu toggle is not visible at 390px");
-await menu.click();
-const aboutLink = mobile.locator("#mobile-nav a", { hasText: "Work" });
-if (!(await aboutLink.isVisible())) failures.push("mobile nav did not open");
-await aboutLink.click();
+const mobileDock = mobile.locator("[data-floating-dock]");
+if (!(await mobileDock.isVisible())) failures.push("floating dock not visible at 390px");
+await mobileDock.getByRole("link", { name: "Work", exact: true }).click();
 await mobile.waitForURL("**/work/");
-if ((await themeOf(mobile)) !== "dark") failures.push("mobile nav dropped dark theme");
-const overflow = await mobile.evaluate(() => ({
-  scrollWidth: document.documentElement.scrollWidth,
-  clientWidth: document.documentElement.clientWidth,
-}));
-if (overflow.scrollWidth > overflow.clientWidth + 1) {
-  failures.push(`mobile work page overflow ${overflow.scrollWidth} > ${overflow.clientWidth}`);
-}
+if ((await themeOf(mobile)) !== "dark") failures.push("mobile dock nav dropped dark theme");
 
 await mobile.emulateMedia({ reducedMotion: "reduce" });
 await mobile.goto(`${base}/about/`, { waitUntil: "networkidle" });
@@ -96,10 +111,6 @@ const hiddenReveals = await mobile.locator("[data-reveal]").evaluateAll((element
   elements.filter((element) => getComputedStyle(element).opacity === "0").length,
 );
 if (hiddenReveals > 0) failures.push(`${hiddenReveals} reveals stuck hidden with reduced motion`);
-
-const favicon = await mobile.evaluate(() => document.querySelector("link[rel='icon']")?.getAttribute("href") ?? "");
-if (favicon.includes("d8ff62")) failures.push("favicon still uses leftover lime green");
-
 await mobile.close();
 
 const interact = await browser.newContext({
@@ -108,27 +119,50 @@ const interact = await browser.newContext({
 });
 const page = await interact.newPage();
 await page.goto(`${base}/`, { waitUntil: "networkidle" });
-await page.keyboard.press("Escape");
 
-const emailMe = page.locator(".hero [data-copy-email]");
+// Test Command Palette via keyboard shortcut (Ctrl+K)
+await page.keyboard.press("Control+k");
+const cmdInput = page.locator("#cmd-search-input");
+await cmdInput.waitFor({ state: "visible", timeout: 3000 });
+await cmdInput.fill("course");
+const firstResult = page.locator("#cmd-listbox [role='option']").first();
+if (!(await firstResult.isVisible())) failures.push("command palette search returned no match for 'course'");
+await page.keyboard.press("Escape");
+await cmdInput.waitFor({ state: "hidden", timeout: 3000 });
+
+// Test Hero email copy
+const emailMe = page.locator(".hero-bento-section [data-copy-email]");
 await emailMe.click();
 await page.waitForFunction((el) => el?.textContent?.trim() === "Copied", await emailMe.elementHandle());
 
+// Test Contact Band email copy
 const contactEmail = page.locator(".contact-card [data-copy-email]");
 await contactEmail.scrollIntoViewIfNeeded();
 await contactEmail.click();
 await page.waitForFunction((el) => el?.textContent?.trim() === "Copied", await contactEmail.elementHandle());
 
+// Test Hero primary CTA navigation
+await page.goto(`${base}/`, { waitUntil: "networkidle" });
 await page.getByRole("link", { name: /View experience/ }).click();
 await page.waitForURL("**/work/");
 if (!page.url().includes("/work/")) failures.push("View experience did not navigate to /work/");
 
+// Test Dock Theme Toggle
 await page.goto(`${base}/`, { waitUntil: "networkidle" });
 const beforeTheme = await themeOf(page);
-await page.locator(".theme-toggle").click();
+await page.locator("[data-floating-dock] .theme-toggle").click();
 const afterTheme = await themeOf(page);
-if (afterTheme === beforeTheme) failures.push("theme toggle did not change data-theme");
+if (afterTheme === beforeTheme) failures.push("dock theme toggle did not change data-theme");
 
+// Test Projects filter interaction
+await page.goto(`${base}/projects/`, { waitUntil: "networkidle" });
+const researchTab = page.getByRole("tab", { name: /Research/ });
+await researchTab.click();
+if ((await researchTab.getAttribute("aria-selected")) !== "true") {
+  failures.push("projects research filter tab did not activate");
+}
+
+// Test Footer external links
 const github = page.locator(".footer-links a[href*='github.com']");
 const linkedin = page.locator(".footer-links a[href*='linkedin.com']");
 if ((await github.getAttribute("target")) !== "_blank") failures.push("footer GitHub is not target=_blank");

@@ -1,62 +1,108 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
-import Skills from "../components/Skills.astro";
 import CategoryGraphic from "../components/CategoryGraphic.astro";
 import ContactBand from "../components/ContactBand.astro";
-import EmailAction from "../components/EmailAction.astro";
+import BentoCard from "../components/react/BentoCard";
+import MagneticButton from "../components/react/MagneticButton";
+import SkillsBento from "../components/react/SkillsBento";
+import { ParallaxFrame } from "../components/react/MotionPrimitives";
+import { email } from "../data/contact";
 ---
 
-<BaseLayout title="About" description="About John Yuan, a software engineer at Wells Fargo and UNC computer science graduate.">
+<BaseLayout
+  title="About"
+  description="About John Yuan, a software engineer at Wells Fargo and UNC computer science graduate."
+>
   <PageHero
-    eyebrow="John Yuan"
+    eyebrow="John Yuan · Background"
     title="About me."
     lede="Software engineer at Wells Fargo, working across data engineering, governance, and full-stack development."
   />
 
-  <section class="section shell about-grid">
-    <img class="portrait" src="/images/john-yuan.webp" alt="John Yuan" width="800" height="1000" loading="eager" data-reveal />
-    <div class="about-copy" data-reveal style="--reveal-delay: 80ms">
-      <p class="eyebrow">Software Engineer · Charlotte, NC</p>
-      <h2>Software engineer at Wells Fargo.</h2>
-      <p>
-        I’m a software engineer at Wells Fargo working across data engineering, governance, and full-stack
-        development. My day-to-day work connects Python and SQL ETL pipelines with a React and Java application
-        built with Gradle.
-      </p>
-      <p>
-        Before joining full-time, I built high-volume ETL workflows at Wells Fargo and cloud products at
-        Truist. I studied computer science at UNC–Chapel Hill and also led a 25-person student technology team
-        supporting university housing.
-      </p>
-      <p>
-        This portfolio includes my professional experience, selected projects, and the technologies I have used.
-      </p>
+  <section class="section shell">
+    <div class="bento-grid about-bento-grid">
+      <BentoCard client:load className="bento-span-5 about-portrait-card" interactive={false}>
+        <ParallaxFrame client:load offset={18}>
+          <img
+            class="portrait"
+            src="/images/john-yuan.webp"
+            alt="John Yuan"
+            width="800"
+            height="1000"
+            loading="eager"
+          />
+        </ParallaxFrame>
+      </BentoCard>
+
+      <BentoCard client:load className="bento-span-7 about-bio-card" delay={0.08} interactive={false}>
+        <p class="eyebrow">Software Engineer · Charlotte, NC</p>
+        <h2>Engineering clarity across data & UI.</h2>
+        <p class="about-paragraph">
+          I'm a software engineer at Wells Fargo working across data engineering, governance, and
+          full-stack development. My day-to-day work connects Python and SQL ETL pipelines with a
+          React and Java application built with Gradle.
+        </p>
+        <p class="about-paragraph">
+          Before joining full-time, I built high-volume ETL workflows at Wells Fargo and cloud
+          products at Truist. I earned my M.S. in Computer Science at UNC–Chapel Hill and led a
+          25-person student technology team supporting university housing.
+        </p>
+        <p class="about-paragraph">
+          This portfolio brings together my professional experience, software and research case
+          studies, and the technical stack I work with.
+        </p>
+        <div class="hero-actions">
+          <MagneticButton client:load label="Email me" copyEmail={email} variant="primary" />
+          <MagneticButton client:load label="View résumé" href="/resume/" variant="secondary" />
+        </div>
+      </BentoCard>
     </div>
   </section>
 
   <section class="section shell" aria-labelledby="background-title">
     <div class="section-head" data-reveal>
       <div>
-        <p class="eyebrow">Background</p>
+        <p class="eyebrow">Credentials</p>
         <h2 id="background-title">Where I work and studied.</h2>
       </div>
-      <p>Current role, education, and the simplest way to get in touch.</p>
+      <p>Current role, education, location, and the quickest way to reach me.</p>
     </div>
-    <div class="about-facts">
-      <div data-reveal><CategoryGraphic kind="work" /><span>Current role</span><strong>Software Engineer, Wells Fargo</strong></div>
-      <div data-reveal style="--reveal-delay: 70ms"><CategoryGraphic kind="education" /><span>Education</span><strong>M.S. Computer Science, UNC–Chapel Hill</strong></div>
-      <div data-reveal style="--reveal-delay: 140ms"><CategoryGraphic kind="location" /><span>Based around</span><strong>Charlotte & Research Triangle</strong></div>
-      <div data-reveal style="--reveal-delay: 210ms"><CategoryGraphic kind="contact" /><span>Best way to connect</span><EmailAction class="back-link" label="Email me ↗" /></div>
+    <div class="bento-grid about-facts-grid">
+      <BentoCard client:idle className="bento-span-6 fact-tile" interactive={false}>
+        <CategoryGraphic kind="work" />
+        <span class="mono-meta">CURRENT ROLE</span>
+        <strong>Software Engineer, Wells Fargo</strong>
+      </BentoCard>
+      <BentoCard client:idle className="bento-span-6 fact-tile" delay={0.06} interactive={false}>
+        <CategoryGraphic kind="education" />
+        <span class="mono-meta">EDUCATION</span>
+        <strong>M.S. Computer Science, UNC–Chapel Hill</strong>
+      </BentoCard>
+      <BentoCard client:idle className="bento-span-6 fact-tile" delay={0.12} interactive={false}>
+        <CategoryGraphic kind="location" />
+        <span class="mono-meta">BASED AROUND</span>
+        <strong>Charlotte & Research Triangle</strong>
+      </BentoCard>
+      <BentoCard client:idle className="bento-span-6 fact-tile" delay={0.18} interactive={false}>
+        <CategoryGraphic kind="contact" />
+        <span class="mono-meta">DIRECT CONTACT</span>
+        <div class="fact-action">
+          <MagneticButton client:idle label={email} copyEmail={email} variant="ghost" />
+        </div>
+      </BentoCard>
     </div>
   </section>
 
   <section class="section shell">
     <div class="section-head" data-reveal>
-      <div><p class="eyebrow">Technical skills</p><h2>Skills and technologies.</h2></div>
+      <div>
+        <p class="eyebrow">Technical Matrix</p>
+        <h2>Skills and technologies.</h2>
+      </div>
       <p>Languages, frameworks, data tools, and cloud services I have used.</p>
     </div>
-    <Skills />
+    <SkillsBento client:idle />
   </section>
 
   <ContactBand />

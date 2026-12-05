@@ -1,5 +1,6 @@
 ---
 import ContactBand from "./ContactBand.astro";
+import BentoCard from "./react/BentoCard";
 
 interface MetaItem {
   label: string;
@@ -30,23 +31,29 @@ const { backHref, backLabel, eyebrow, title, lede, meta, tags, prev, next } = As
 
 <header class="page-hero shell case-header" data-reveal>
   <div>
-    <a class="back-link" href={backHref}>{backLabel}</a>
+    <a class="inline-arrow-link case-back-link" href={backHref}>{backLabel}</a>
     <slot name="lead-visual" />
     <p class="eyebrow">{eyebrow}</p>
     <h1>{title}</h1>
     <p class="lede">{lede}</p>
   </div>
-  <dl class="case-meta">
-    {meta.map((item) => (
-      <div>
-        <dt>{item.label}</dt>
-        <dd>
-          {item.href ? (
-            <a class="back-link" href={item.href} target="_blank" rel="noreferrer">{item.value}</a>
-          ) : item.value}
-        </dd>
-      </div>
-    ))}
+  <dl class="case-meta glass-panel">
+    {
+      meta.map((item) => (
+        <div>
+          <dt>{item.label}</dt>
+          <dd>
+            {item.href ? (
+              <a class="inline-arrow-link" href={item.href} target="_blank" rel="noreferrer">
+                {item.value}
+              </a>
+            ) : (
+              item.value
+            )}
+          </dd>
+        </div>
+      ))
+    }
   </dl>
 </header>
 
@@ -54,26 +61,36 @@ const { backHref, backLabel, eyebrow, title, lede, meta, tags, prev, next } = As
 
 <article class="section narrow prose" data-reveal>
   <slot />
-  {tags.length > 0 && (
-    <div class="tags">{tags.map((tag) => <span>{tag}</span>)}</div>
-  )}
+  {
+    tags.length > 0 && (
+      <div class="chip-row case-tags">
+        {tags.map((tag) => <span class="tech-chip">{tag}</span>)}
+      </div>
+    )
+  }
 </article>
 
-{(prev || next) && (
-  <nav class="case-pager shell" aria-label="More in this section" data-reveal>
-    {prev ? (
-      <a class="case-pager-link" href={prev.href}>
-        <span class="eyebrow">{prev.kicker ?? "Previous"}</span>
-        <strong>{prev.label}</strong>
-      </a>
-    ) : <span class="case-pager-link is-empty"></span>}
-    {next ? (
-      <a class="case-pager-link" href={next.href}>
-        <span class="eyebrow">{next.kicker ?? "Next"}</span>
-        <strong>{next.label}</strong>
-      </a>
-    ) : <span class="case-pager-link is-empty"></span>}
-  </nav>
-)}
+{
+  (prev || next) && (
+    <nav class="case-pager shell" aria-label="More in this section">
+      {prev ? (
+        <BentoCard client:idle href={prev.href} className="case-pager-card">
+          <span class="eyebrow">{prev.kicker ?? "Previous"}</span>
+          <strong>{prev.label}</strong>
+        </BentoCard>
+      ) : (
+        <span class="case-pager-link is-empty" />
+      )}
+      {next ? (
+        <BentoCard client:idle href={next.href} delay={0.06} className="case-pager-card">
+          <span class="eyebrow">{next.kicker ?? "Next"}</span>
+          <strong>{next.label}</strong>
+        </BentoCard>
+      ) : (
+        <span class="case-pager-link is-empty" />
+      )}
+    </nav>
+  )
+}
 
 <ContactBand />

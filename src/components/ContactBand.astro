@@ -1,11 +1,27 @@
 ---
-import EmailAction from "./EmailAction.astro";
+import BentoCard from "./react/BentoCard";
+import MagneticButton from "./react/MagneticButton";
 import { email } from "../data/contact";
 ---
 
 <section class="section shell">
-  <div class="contact-card" data-reveal data-pointer-surface>
-    <h2>Contact me.</h2>
-    <EmailAction class="button" label={`${email} ↗`} />
-  </div>
+  <BentoCard client:idle className="contact-card contact-bento" tilt={false} interactive={false}>
+    <div class="contact-bento-copy">
+      <p class="eyebrow">Start a conversation</p>
+      <h2>Let's build something resilient.</h2>
+      <p class="muted">
+        Open to connecting on software engineering, data systems, and interesting technical work.
+      </p>
+    </div>
+    <div class="contact-bento-actions">
+      <MagneticButton client:idle label={email} copyEmail={email} variant="primary" />
+      <MagneticButton
+        client:idle
+        label="LinkedIn"
+        href="https://www.linkedin.com/in/john-yuan-867686204/"
+        external
+        variant="secondary"
+      />
+    </div>
+  </BentoCard>
 </section>

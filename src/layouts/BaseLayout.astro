@@ -1,8 +1,11 @@
 ---
+import { getCollection } from "astro:content";
 import { ClientRouter } from "astro:transitions";
-import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import CommandPalette from "../components/CommandPalette.astro";
+import ScrollProgress from "../components/react/ScrollProgress";
+import FloatingDock from "../components/react/FloatingDock";
+import CommandPalette, { type CommandEntry } from "../components/react/CommandPalette";
+import { email } from "../data/contact";
 import "../styles/global.css";
 
 interface Props {
@@ -22,6 +25,46 @@ const {
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 const pageTitle = title === "John Yuan — Software Engineer" ? title : `${title} — John Yuan`;
+
+const [workEntries, projectEntries] = await Promise.all([
+  getCollection("work"),
+  getCollection("projects"),
+]);
+
+const sortedWork = [...workEntries].sort(
+  (a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf(),
+);
+const sortedProjects = [...projectEntries].sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const commandEntries: CommandEntry[] = [
+  { id: "cmd-home", label: "Home", subtitle: "Spatial overview", group: "Pages", href: "/", keywords: "index bento" },
+  { id: "cmd-work", label: "Work", subtitle: "Experience & timeline", group: "Pages", href: "/work/", keywords: "career jobs" },
+  { id: "cmd-projects", label: "Projects", subtitle: "Software & research", group: "Pages", href: "/projects/", keywords: "portfolio case studies" },
+  { id: "cmd-about", label: "About", subtitle: "Background & skills", group: "Pages", href: "/about/", keywords: "bio unc charlotte" },
+  { id: "cmd-resume", label: "Résumé", subtitle: "Printable sheet", group: "Pages", href: "/resume/", keywords: "cv pdf print" },
+  ...sortedWork.map((entry) => ({
+    id: `cmd-work-${entry.id}`,
+    label: `${entry.data.title}`,
+    subtitle: entry.data.company,
+    group: "Experience" as const,
+    href: `/work/${entry.id}/`,
+    keywords: entry.data.skills.join(" "),
+  })),
+  ...sortedProjects.map((entry) => ({
+    id: `cmd-proj-${entry.id}`,
+    label: entry.data.title,
+    subtitle: entry.data.category === "research" ? "Research" : "Software",
+    group: "Projects" as const,
+    href: `/projects/${entry.id}/`,
+    keywords: `${entry.data.description} ${entry.data.skills.join(" ")}`,
+  })),
+  { id: "cmd-email", label: "Copy email address", subtitle: email, group: "Actions", action: "copy-email", keywords: "contact mail" },
+  { id: "cmd-theme", label: "Toggle color theme", subtitle: "Light / Dark", group: "Actions", action: "toggle-theme", keywords: "dark light mode appearance" },
+  { id: "cmd-github", label: "GitHub", subtitle: "yuan25j", group: "Actions", href: "https://github.com/yuan25j", external: true, keywords: "code repos" },
+  { id: "cmd-linkedin", label: "LinkedIn", subtitle: "Connect", group: "Actions", href: "https://www.linkedin.com/in/john-yuan-867686204/", external: true, keywords: "social network" },
+];
 
 const personSchema = {
   "@context": "https://schema.org",
@@ -46,13 +89,21 @@ const personSchema = {
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#13294b" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,450&display=swap" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%237bafd4%22/><text x=%2250%22 y=%2266%22 text-anchor=%22middle%22 font-size=%2255%22 font-family=%22Arial%22 fill=%22%2313294b%22>JY</text></svg>" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%237bafd4%22/><text x=%2250%22 y=%2266%22 text-anchor=%22middle%22 font-size=%2255%22 font-family=%22Arial%22 fill=%22%2313294b%22>JY</text></svg>"
+    />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -63,12 +114,15 @@ const personSchema = {
     <title>{pageTitle}</title>
     <script is:inline>
       (() => {
-        const colors = { light: "#13294b", dark: "#11110f" };
+        const colors = { light: "#f4f2ec", dark: "#090b10" };
         const applyTheme = (doc = document) => {
           const saved = localStorage.getItem("theme");
-          const theme = saved === "dark" || saved === "light"
-            ? saved
-            : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          const theme =
+            saved === "dark" || saved === "light"
+              ? saved
+              : matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
           doc.documentElement.dataset.theme = theme;
           const meta = doc.querySelector("meta[name='theme-color']");
           if (meta) meta.setAttribute("content", colors[theme]);
@@ -90,13 +144,60 @@ const personSchema = {
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
-    <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
-    <main id="main">
+
+    <div class="ambient-canvas" aria-hidden="true">
+      <span class="ambient-orb orb-primary"></span>
+      <span class="ambient-orb orb-secondary"></span>
+      <span class="ambient-grid"></span>
+    </div>
+
+    <svg class="noise-svg" aria-hidden="true" width="0" height="0">
+      <filter id="portfolio-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </svg>
+    <div class="noise-overlay" aria-hidden="true"></div>
+
+    <ScrollProgress client:load transition:persist="scroll-progress" />
+
+    <div class="shell top-meta-strip">
+      <a class="brand-mark" href="/" aria-label="John Yuan, home">
+        <span class="brand-glyph">JY</span>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-tag">PORTFOLIO // 26</span>
+      </a>
+      <button
+        type="button"
+        class="cmd-hint-pill glass-pill"
+        data-command-open
+        aria-label="Open command palette"
+      >
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span>Quick Jump</span>
+        <kbd>⌘K</kbd>
+      </button>
+    </div>
+
+    <main id="main" class="main-canvas">
       <slot />
     </main>
+
     <Footer />
-    <CommandPalette />
+
+    <FloatingDock
+      client:load
+      initialPath={Astro.url.pathname}
+      transition:persist="floating-dock"
+    />
+
+    <CommandPalette
+      client:load
+      entries={commandEntries}
+      email={email}
+      transition:persist="command-palette"
+    />
+
     <script>
       import { initInteractions } from "../scripts/interactions";
 

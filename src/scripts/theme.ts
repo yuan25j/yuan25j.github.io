@@ -1,6 +1,6 @@
 export const THEME_COLORS = {
-  light: "#13294b",
-  dark: "#11110f",
+  light: "#f4f2ec",
+  dark: "#090b10",
 } as const;
 
 export type ThemeName = "light" | "dark";

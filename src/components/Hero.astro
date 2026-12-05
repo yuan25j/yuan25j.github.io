@@ -1,30 +1,72 @@
 ---
-import EmailAction from "./EmailAction.astro";
+import BentoCard from "./react/BentoCard";
+import KineticHeroTitle from "./react/KineticHeroTitle";
+import MagneticButton from "./react/MagneticButton";
+import { email } from "../data/contact";
 ---
 
-<section class="hero shell">
-  <div class="hero-copy">
-    <p class="eyebrow" data-reveal style="--reveal-delay: 40ms"><span class="status-dot"></span> Software Engineer · Wells Fargo</p>
-    <h1 data-reveal style="--reveal-delay: 110ms">John <em>Yuan.</em></h1>
-    <p class="lede" data-reveal style="--reveal-delay: 180ms">
-      Software engineer working in data engineering, data governance, and full-stack development
-      with Python, SQL, React, and Java.
-    </p>
-    <div class="button-row" data-reveal style="--reveal-delay: 250ms">
-      <a class="button primary" href="/work/">View experience <span aria-hidden="true">↗</span></a>
-      <EmailAction class="button secondary" label="Email me" />
-    </div>
+<section class="hero-bento-section shell" aria-label="Introduction">
+  <div class="bento-grid hero-bento-grid">
+    <BentoCard client:load className="hero-primary-tile bento-span-8 bento-row-2" tilt={false} interactive={false} reveal={false}>
+      <div class="hero-status-row">
+        <span class="status-pill glass-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Software Engineer · Wells Fargo</span>
+        </span>
+        <span class="mono-meta hero-coords">35.2271° N, 80.8431° W · CLT</span>
+      </div>
+
+      <KineticHeroTitle client:load firstLine="JOHN" secondLine="YUAN." />
+
+      <p class="hero-lede">
+        Engineering governed data platforms, high-throughput ETL workflows, and tactile full-stack
+        applications with Python, SQL, React, and Java.
+      </p>
+
+      <div class="hero-actions">
+        <MagneticButton client:load label="View experience" href="/work/" variant="primary" />
+        <MagneticButton client:load label="Email me" copyEmail={email} variant="secondary" />
+        <MagneticButton client:load label="Explore projects" href="/projects/" variant="ghost" />
+      </div>
+    </BentoCard>
+
+    <BentoCard client:load className="hero-portrait-tile bento-span-4" delay={0.08} interactive={false} reveal={false}>
+      <div class="hero-portrait-frame">
+        <img
+          src="/images/john-yuan.webp"
+          alt="John Yuan"
+          width="800"
+          height="1000"
+          loading="eager"
+          class="hero-portrait-img"
+        />
+        <div class="hero-portrait-overlay">
+          <span class="mono-meta">UNC–CHAPEL HILL</span>
+          <strong>M.S. Computer Science</strong>
+        </div>
+      </div>
+    </BentoCard>
+
+    <BentoCard client:load className="hero-telemetry-tile bento-span-4" delay={0.14} interactive={false} reveal={false}>
+      <div class="telemetry-head">
+        <span class="mono-meta">CURRENT FOCUS</span>
+        <span class="live-badge">2026</span>
+      </div>
+      <h2 class="telemetry-heading">Data pipelines, governance & full-stack systems.</h2>
+      <ul class="telemetry-list">
+        <li>
+          <span>Role</span>
+          <b>Software Engineer</b>
+        </li>
+        <li>
+          <span>Org</span>
+          <b>Wells Fargo</b>
+        </li>
+        <li>
+          <span>Core</span>
+          <b>Python · SQL · React · Java</b>
+        </li>
+      </ul>
+    </BentoCard>
   </div>
-  <aside class="hero-card" aria-label="Current focus" data-reveal data-pointer-surface style="--reveal-delay: 180ms">
-    <div class="hero-card-top">
-      <span>Currently</span>
-      <span class="availability">2026</span>
-    </div>
-    <strong>ETL, governance, and full-stack systems.</strong>
-    <ul class="hero-facts">
-      <li><span>Role</span><b>Software Engineer, Wells Fargo</b></li>
-      <li><span>Based</span><b>Charlotte, NC</b></li>
-      <li><span>Stack</span><b>Python · SQL · React · Java</b></li>
-    </ul>
-  </aside>
 </section>
