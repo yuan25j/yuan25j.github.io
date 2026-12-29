@@ -1,5 +1,6 @@
 ---
 import { navLinks } from "../data/nav";
+import { github, linkedin } from "../data/contact";
 import EmailAction from "./EmailAction.astro";
 ---
 
@@ -21,8 +22,8 @@ import EmailAction from "./EmailAction.astro";
       </nav>
       <div class="footer-links">
         <EmailAction label="Email" />
-        <a href="https://github.com/yuan25j" target="_blank" rel="noreferrer">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/john-yuan-867686204/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+        <a href={github} target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
       </div>
     </div>
     <div class="footer-note">

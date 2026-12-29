@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
+import { email, github, linkedin } from "../data/contact";
 
 const work = (await getCollection("work")).sort((a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf());
 const projects = (await getCollection("projects")).filter((project) => project.data.featured);
@@ -10,14 +11,15 @@ const dates = (entry: typeof work[number]) =>
   `${formatter.format(entry.data.startDate)} – ${entry.data.endDate === "Present" ? "Present" : formatter.format(entry.data.endDate)}`;
 ---
 
-<BaseLayout title="Résumé" description="Résumé for John Yuan, software engineer specializing in data and full-stack systems.">
+<BaseLayout title="Résumé" description="Résumé for John Yuan, software engineer specializing in data platforms and full-stack systems.">
   <PageHero
-    eyebrow="Printable"
+    eyebrow="Résumé"
     title="Résumé."
-    lede="A concise view of experience, education, and selected projects. Use print to save a PDF."
+    lede="Download the one-page PDF or browse experience, education, and selected projects below."
   >
     <div class="button-row" slot="actions">
-      <button class="button primary" type="button" onclick="window.print()">Print / Save PDF</button>
+      <a class="button primary" href="/John_Yuan_Resume.pdf" download>Download PDF</a>
+      <button class="button secondary" type="button" onclick="window.print()">Print View</button>
     </div>
   </PageHero>
 
@@ -25,19 +27,19 @@ const dates = (entry: typeof work[number]) =>
     <header class="resume-top">
       <div>
         <h1>John Yuan</h1>
-        <p>Software Engineer · Data & Full-Stack Systems</p>
+        <p>Software Engineer · Data Platforms & Full-Stack Systems</p>
       </div>
       <div class="resume-contact">
-        <a href="mailto:johnyuan2021@gmail.com">johnyuan2021@gmail.com</a><br />
-        <a href="https://www.linkedin.com/in/john-yuan-867686204/">LinkedIn</a> ·
-        <a href="https://github.com/yuan25j">GitHub</a><br />
+        <a href={`mailto:${email}`}>{email}</a><br />
+        <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn</a> ·
+        <a href={github} target="_blank" rel="noreferrer">GitHub</a><br />
         Charlotte, NC
       </div>
     </header>
 
     <section class="resume-section">
       <h2>Profile</h2>
-      <p>Software engineer building governed ETL workflows and full-stack financial applications with Python, SQL, React, Java, and Gradle.</p>
+      <p>Software engineer building daily Python and SQL trade-surveillance ETL pipelines, full-stack Java (Gradle) and React governance applications, and gated CI/CD releases across enterprise financial systems.</p>
     </section>
 
     <section class="resume-section">
@@ -57,7 +59,7 @@ const dates = (entry: typeof work[number]) =>
       <h2>Education</h2>
       <div class="resume-item">
         <h3>University of North Carolina at Chapel Hill</h3>
-        <p>M.S. Computer Science</p>
+        <p>M.S. in Computer Science · Cumulative GPA: 4.0/4.0 · Dec 2025</p>
       </div>
     </section>
 
@@ -75,7 +77,7 @@ const dates = (entry: typeof work[number]) =>
 
     <section class="resume-section">
       <h2>Skills</h2>
-      <p>Python · Java · SQL · TypeScript · React · Angular · FastAPI · Gradle · ETL · Data governance · AWS Lambda · DynamoDB · CloudFormation · CI/CD</p>
+      <p>Python · SQL · Java · TypeScript · JavaScript · C · Bash/Shell · React.js · Node.js · Angular · Gradle · GitHub Actions · Harness · Autosys · Docker · Linux · AWS (Lambda, DynamoDB, CloudFormation) · ETL Pipelines · Data Warehousing · CI/CD · REST APIs</p>
     </section>
   </article>
 </BaseLayout>

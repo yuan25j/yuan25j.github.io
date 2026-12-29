@@ -5,7 +5,7 @@ date: 2025-04-01
 skills: [Python, NLP, BERT, LLMs, Data Analysis]
 github: https://github.com/yuan25j/IdiosyncrasiesInLLMs
 demo: https://drive.google.com/file/d/156Fwo-ZKqDqlGk6fFZYVAlACrRr3nh2i/view?usp=sharing
-featured: false
+featured: true
 category: research
 problem: AI-generated text usually does not include reliable source attribution, making it difficult to determine which language model produced a document.
 outcome: The classification approach achieved more than 97% accuracy identifying the model that generated a given text sample.

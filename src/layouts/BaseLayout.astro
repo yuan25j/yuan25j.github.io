@@ -5,7 +5,7 @@ import Footer from "../components/Footer.astro";
 import ScrollProgress from "../components/react/ScrollProgress";
 import FloatingDock from "../components/react/FloatingDock";
 import CommandPalette, { type CommandEntry } from "../components/react/CommandPalette";
-import { email } from "../data/contact";
+import { email, github, linkedin } from "../data/contact";
 import "../styles/global.css";
 
 interface Props {
@@ -62,8 +62,8 @@ const commandEntries: CommandEntry[] = [
   })),
   { id: "cmd-email", label: "Copy email address", subtitle: email, group: "Actions", action: "copy-email", keywords: "contact mail" },
   { id: "cmd-theme", label: "Toggle color theme", subtitle: "Light / Dark", group: "Actions", action: "toggle-theme", keywords: "dark light mode appearance" },
-  { id: "cmd-github", label: "GitHub", subtitle: "yuan25j", group: "Actions", href: "https://github.com/yuan25j", external: true, keywords: "code repos" },
-  { id: "cmd-linkedin", label: "LinkedIn", subtitle: "Connect", group: "Actions", href: "https://www.linkedin.com/in/john-yuan-867686204/", external: true, keywords: "social network" },
+  { id: "cmd-github", label: "GitHub", subtitle: "yuan25j", group: "Actions", href: github, external: true, keywords: "code repos" },
+  { id: "cmd-linkedin", label: "LinkedIn", subtitle: "Connect", group: "Actions", href: linkedin, external: true, keywords: "social network" },
 ];
 
 const personSchema = {
@@ -79,8 +79,8 @@ const personSchema = {
     name: "University of North Carolina at Chapel Hill",
   },
   sameAs: [
-    "https://github.com/yuan25j",
-    "https://www.linkedin.com/in/john-yuan-867686204/",
+    github,
+    linkedin,
   ],
 };
 ---

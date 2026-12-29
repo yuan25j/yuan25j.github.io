@@ -1,5 +1,5 @@
 ---
-import { email } from "../data/contact";
+import { email, github, linkedin } from "../data/contact";
 ---
 
 <dialog class="command-palette" aria-labelledby="command-title">
@@ -24,8 +24,8 @@ import { email } from "../data/contact";
     <a id="command-projects" href="/projects/" data-command-item role="option"><span>Projects</span><small>Case studies</small></a>
     <a id="command-about" href="/about/" data-command-item role="option"><span>About</span><small>Background</small></a>
     <a id="command-resume" href="/resume/" data-command-item role="option"><span>Résumé</span><small>Print view</small></a>
-    <a id="command-github" href="https://github.com/yuan25j" target="_blank" rel="noreferrer" data-command-item role="option"><span>GitHub ↗</span><small>Code</small></a>
-    <a id="command-linkedin" href="https://www.linkedin.com/in/john-yuan-867686204/" target="_blank" rel="noreferrer" data-command-item role="option"><span>LinkedIn ↗</span><small>Connect</small></a>
+    <a id="command-github" href={github} target="_blank" rel="noreferrer" data-command-item role="option"><span>GitHub ↗</span><small>Code</small></a>
+    <a id="command-linkedin" href={linkedin} target="_blank" rel="noreferrer" data-command-item role="option"><span>LinkedIn ↗</span><small>Connect</small></a>
     <button id="command-email" type="button" data-copy-email data-email={email} data-command-item role="option"><span>Copy email</span><small data-copy-status data-idle-label={email} aria-live="polite">{email}</small></button>
     <p class="command-empty" role="status" hidden>No matching item.</p>
   </div>

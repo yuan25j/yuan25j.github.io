@@ -1,7 +1,7 @@
 ---
 import BentoCard from "./react/BentoCard";
 import MagneticButton from "./react/MagneticButton";
-import { email } from "../data/contact";
+import { email, linkedin } from "../data/contact";
 ---
 
 <section class="section shell">
@@ -18,7 +18,7 @@ import { email } from "../data/contact";
       <MagneticButton
         client:idle
         label="LinkedIn"
-        href="https://www.linkedin.com/in/john-yuan-867686204/"
+        href={linkedin}
         external
         variant="secondary"
       />

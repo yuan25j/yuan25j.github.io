@@ -4,15 +4,19 @@ company: Wells Fargo
 startDate: 2026-02-01
 endDate: Present
 location: Charlotte, NC
-summary: Building governed data workflows and a full-stack platform for Commercial and Corporate Investment Banking.
+summary: Engineering daily Python and SQL trade-surveillance ETL feeds, a full-stack Java/React data governance platform, and gated CI/CD releases in Commercial and Corporate Investment Banking.
 highlights:
-  - Build and maintain ETL workflows in Python and SQL, from extraction and transformation through loading into downstream tables and generated files.
-  - Lead data-governance proofs of concept that classify, clean, and prepare trustworthy datasets for business partners.
-  - Contribute across the React interface and Java services in a Gradle-built application, keeping data pipelines and product behavior aligned.
-skills: [Python, SQL, React, Java, Gradle, ETL, Data Governance]
+  - Engineer and maintain 15 daily Python and SQL ETL trade-surveillance feeds delivering validated regulatory datasets to 2 external vendors, owning issue triage and production reliability.
+  - Resolved an urgent production incident after daily feed volume spiked 5x from 6 GB to 35 GB, refactoring multi-stage pipeline logic to trim payload size and reduce Python memory usage.
+  - Migrated legacy SSIS packages into modular Python and SQL pipelines, refactoring slow execution paths to improve runtime performance and maintainability across daily batch workflows.
+  - Architected a full-stack Core Data Element (CDE) governance platform from scratch in Java (Gradle) and React, managing 400+ CDEs with automated validation and audit-ready exports.
+  - Remediated security vulnerabilities across Python, SQL, and Autosys batch scripts, driving DEV/SIT/UAT testing and 3 gated GitHub Actions pipelines to Harness production in under 1 week.
+skills: [Python, SQL, Java, React, Gradle, ETL, GitHub Actions, Harness, Autosys, Data Governance]
 featured: true
 ---
 
-After converting from my summer internship, I joined Wells Fargo full-time on a React and Java platform built with Gradle in Commercial and Corporate Investment Banking.
+After converting from my summer internship, I joined Wells Fargo full-time in Commercial and Corporate Investment Banking, working across high-volume trade-surveillance data engineering, governance tooling, and full-stack application delivery.
 
-My work sits at the intersection of data engineering, governance, and application development. I design ETL processes that move information reliably from internal databases to downstream consumers, while prototyping governance controls that make those datasets easier to understand and trust.
+Day-to-day, I maintain 15 daily Python and SQL ETL feeds exporting regulatory datasets to two external surveillance vendors, modernize legacy SSIS packages into maintainable Python pipelines, and resolve urgent production incidents — including re-engineering multi-stage pipeline logic and memory usage during a 5x daily volume surge from 6 GB to 35 GB.
+
+Alongside data workflows, I built an in-house Core Data Element (CDE) governance platform from scratch in Java (Gradle) and React managing 400+ CDEs with audit-ready exports, and drive security remediations and feature releases end-to-end across DEV, SIT, UAT, 3 gated GitHub Actions pipelines, and Harness production deployments.
